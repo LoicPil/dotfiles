@@ -27,7 +27,9 @@
 -- })
 hl.config({
 	input = {
-		kb_layout = "be,us",
+    kb_layout = "be",
+    kb_variant = "iso-alternate",
+    kb_model = "pc105",
 		kb_options = "grp:alt_shift_toggle",
 		resolve_binds_by_sym = true,
 	},

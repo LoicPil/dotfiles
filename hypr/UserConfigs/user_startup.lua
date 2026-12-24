@@ -44,8 +44,13 @@ local exec_once = user_startup_helper.exec_once
 
 -- Add custom startup commands:
 local startup_commands = {
+  -- Monitor management: one watcher per session. It reconciles the
+  -- saved layout on login and after every monitor event, and it is the
+  -- only thing that calls DisplayProfile.sh.
+  "$HOME/.config/hypr/scripts/MonitorWatcher.sh",
+  "ags",
   -- "kdeconnect-app",
-  -- "blueman-applet",
+"blueman-applet",
   -- "$HOME/.config/hypr/UserScripts/RainbowBorders.sh",
 }
 
