@@ -1,128 +1,128 @@
 #!/bin/bash
 # Sync Updated Configs Script
-# Use this after external installers (like JaKooLit) overwrite your configs
-# This script copies the new configs to your dotfiles and recreates symlinks
-set -e
-DOTFILES_DIR="$HOME/dotfiles"
+# Use this after external installers (like JaKooLit) overwrite your configs.
+#   1. Freezes backup symlinks: they get their own copy in dotfiles/backup/<date>
+#   2. Moves the new configs from ~/.config to dotfiles and recreates symlinks
+# Usage: sync-configs.sh [--dry-run]
+set -euo pipefail
+
+DRY_RUN=0
+case "${1:-}" in
+  "") ;;
+  -n|--dry-run) DRY_RUN=1 ;;
+  *) echo "Usage: $0 [--dry-run]" >&2; exit 1 ;;
+esac
+
+DOTFILES_DIR="$(realpath "$HOME/dotfiles")"
 CONFIG_DIR="$HOME/.config"
-TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-BACKUP_DIR="$DOTFILES_DIR/backup/$TIMESTAMP"
+BACKUP_ROOT="$DOTFILES_DIR/backup"
+BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d_%H%M%S)"
+
+# Directories in ~/.config to manage
+CONFIGS=(hypr waybar rofi kitty wlogout swaync wallust btop fastfetch cava Kvantum qt5ct qt6ct swappy)
+
 # Colors
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
-RED='\033[0;31m'
 NC='\033[0m'
-echo -e "${BLUE}🔄 Syncing updated configs to dotfiles...${NC}\n"
-# Create backup directory
-mkdir -p "$BACKUP_DIR"
-# Function to sync a config directory (~/.config/<name>)
-sync_config() {
-  local name="$1"
-  local config_path="$CONFIG_DIR/$name"
-  local dotfiles_path="$DOTFILES_DIR/$name"
 
-  # Check if config exists and is NOT a symlink (meaning it was replaced)
-  if [ -e "$config_path" ] && [ ! -L "$config_path" ]; then
-    echo -e "${YELLOW}📦 Found updated $name config (not a symlink)${NC}"
-
-    # Backup old dotfiles version
-    if [ -e "$dotfiles_path" ]; then
-      echo -e "${BLUE}  Backing up old dotfiles/$name${NC}"
-      cp -r "$dotfiles_path" "$BACKUP_DIR/$name"
-    fi
-
-    # Copy new version to dotfiles
-    echo -e "${GREEN}  Copying new $name to dotfiles${NC}"
-    rm -rf "$dotfiles_path"
-    cp -r "$config_path" "$dotfiles_path"
-
-    # Remove the directory and create symlink
-    echo -e "${GREEN}  Creating symlink${NC}"
-    rm -rf "$config_path"
-    ln -sf "$dotfiles_path" "$config_path"
-
-    echo -e "${GREEN}  ✓ Synced $name${NC}\n"
-    return 0
-  elif [ -L "$config_path" ]; then
-    echo -e "${GREEN}✓ $name is already a symlink (no sync needed)${NC}"
-    return 1
-  else
-    echo -e "${BLUE}- $name doesn't exist${NC}"
-    return 1
-  fi
-}
-
-# Function to sync a home dotfile (~/<name>)
-# $1: filename (e.g. ".zshrc")
-# $2: subfolder in dotfiles (e.g. "zsh")
-sync_home_dotfile() {
-  local name="$1"
-  local subdir="$2"
-  local home_path="$HOME/$name"
-  local dotfiles_path="$DOTFILES_DIR/$subdir/$name"
-
-  if [ -e "$home_path" ] && [ ! -L "$home_path" ]; then
-    echo -e "${YELLOW}📦 Found updated $name (not a symlink)${NC}"
-
-    if [ -e "$dotfiles_path" ]; then
-      echo -e "${BLUE}  Backing up old dotfiles/$subdir/$name${NC}"
-      cp "$dotfiles_path" "$BACKUP_DIR/${subdir}_${name}"
-    fi
-
-    echo -e "${GREEN}  Copying new $name to dotfiles/$subdir/${NC}"
-    cp "$home_path" "$dotfiles_path"
-
-    echo -e "${GREEN}  Creating symlink${NC}"
-    rm -f "$home_path"
-    ln -sf "$dotfiles_path" "$home_path"
-
-    echo -e "${GREEN}  ✓ Synced $name${NC}\n"
-    return 0
-  elif [ -L "$home_path" ]; then
-    echo -e "${GREEN}✓ $name is already a symlink (no sync needed)${NC}"
-    return 1
-  else
-    echo -e "${BLUE}- $name doesn't exist${NC}"
-    return 1
-  fi
-}
-
-# Check common configs that might be updated
 SYNCED=0
-echo -e "${BLUE}Checking for updated configs...${NC}\n"
+FROZEN=0
 
-# ~/.config/* configs
-sync_config "hypr" && SYNCED=1
-sync_config "waybar" && SYNCED=1
-sync_config "rofi" && SYNCED=1
-sync_config "kitty" && SYNCED=1
-sync_config "wlogout" && SYNCED=1
-sync_config "swaync" && SYNCED=1
-sync_config "wallust" && SYNCED=1
-sync_config "btop" && SYNCED=1
-sync_config "fastfetch" && SYNCED=1
-sync_config "cava" && SYNCED=1
-sync_config "Kvantum" && SYNCED=1
-sync_config "qt5ct" && SYNCED=1
-sync_config "qt6ct" && SYNCED=1
-sync_config "swappy" && SYNCED=1
+say() { echo -e "$1${2}${NC}"; }
 
-# ~/* home dotfiles
-sync_home_dotfile ".zshrc" "zsh" && SYNCED=1
-sync_home_dotfile ".zshenv" "zsh" && SYNCED=1
-sync_home_dotfile ".zprofile" "zsh" && SYNCED=1
+# Run a command, or only print it in dry-run mode
+run() {
+  if [ "$DRY_RUN" -eq 1 ]; then
+    echo "    [dry-run] $*"
+  else
+    "$@"
+  fi
+}
 
-if [ $SYNCED -eq 1 ]; then
-  echo -e "\n${GREEN}✅ Sync complete!${NC}"
-  echo -e "${BLUE}📁 Old configs backed up to: $BACKUP_DIR${NC}"
-  echo -e "\n${YELLOW}Next steps:${NC}"
-  echo -e "  cd ~/dotfiles"
-  echo -e "  git status"
-  echo -e "  git add ."
-  echo -e "  git commit -m \"Update configs from JaKooLit\""
-  echo -e "  git push"
+# Copy a path of dotfiles into this run's backup folder (only once)
+snapshot() {
+  local src="$1"
+  local dest="$BACKUP_DIR/${src#"$DOTFILES_DIR"/}"
+  [ -e "$dest" ] && return 0
+  run mkdir -p "$(dirname "$dest")"
+  run cp -a "$src" "$dest"
+}
+
+# Repoint backup symlinks that still target the live dotfiles
+freeze_backup_links() {
+  local link target
+  for link in "$CONFIG_DIR"/*; do
+    [ -L "$link" ] || continue
+    case "${link##*/}" in
+      *backup*|*back-up*|*.bak) ;;
+      *) continue ;;
+    esac
+    [ -e "$link" ] || continue                       # broken link
+    target="$(realpath "$link")"
+    case "$target" in
+      "$BACKUP_ROOT"/*) continue ;;                  # already frozen
+      "$DOTFILES_DIR"/*) ;;
+      *) continue ;;                                 # not in dotfiles
+    esac
+
+    say "$YELLOW" "🧊 Freezing ${link##*/}"
+    snapshot "$target"
+    run ln -sfn "$BACKUP_DIR/${target#"$DOTFILES_DIR"/}" "$link"
+    FROZEN=1
+  done
+}
+
+# Replace $2 (in dotfiles) with $1 (the new version), then link $1 -> $2
+adopt() {
+  local new="$1" dest="$2"
+  [ -e "$dest" ] && snapshot "$dest"
+  run mkdir -p "$(dirname "$dest")"
+  run rm -rf "$dest.new"
+  run cp -a "$new" "$dest.new"     # copy first: if this fails, nothing is lost
+  run rm -rf "$dest"
+  run mv "$dest.new" "$dest"
+  run rm -rf "$new"
+  run ln -sfn "$dest" "$new"
+  SYNCED=1
+}
+
+# $1: path in $HOME to check, $2: its place in dotfiles
+sync_path() {
+  local path="$1" dest="$2"
+  local label="${path#"$HOME"/}"
+
+  if [ -L "$path" ]; then
+    say "$GREEN" "✓ $label is already a symlink"
+  elif [ -e "$path" ]; then
+    say "$YELLOW" "📦 Syncing new $label"
+    adopt "$path" "$dest"
+  elif [ -e "$dest" ]; then
+    say "$YELLOW" "⚠ $label is missing. To relink: ln -s '$dest' '$path'"
+  else
+    say "$BLUE" "- $label doesn't exist"
+  fi
+}
+
+say "$BLUE" "🔄 Freezing old backup links..."
+freeze_backup_links
+
+say "$BLUE" "\n🔄 Syncing configs to dotfiles..."
+for name in "${CONFIGS[@]}"; do
+  sync_path "$CONFIG_DIR/$name" "$DOTFILES_DIR/$name"
+done
+for name in .zshrc .zshenv .zprofile; do
+  sync_path "$HOME/$name" "$DOTFILES_DIR/zsh/$name"
+done
+
+if [ "$DRY_RUN" -eq 1 ]; then
+  say "$YELLOW" "\nDry run: nothing was changed."
+elif [ "$SYNCED" -eq 1 ] || [ "$FROZEN" -eq 1 ]; then
+  say "$GREEN" "\n✅ Done!"
+  [ -d "$BACKUP_DIR" ] && say "$BLUE" "📁 Backups in: $BACKUP_DIR"
+  say "$YELLOW" "\nNext steps:"
+  echo "  cd ~/dotfiles && git status"
 else
-  rmdir "$BACKUP_DIR" 2>/dev/null || true
-  echo -e "\n${GREEN}✅ All configs are already symlinked. No sync needed!${NC}"
+  say "$GREEN" "\n✅ Nothing to do."
 fi
