@@ -29,12 +29,12 @@ foreground: #F4DD9E;
 border-color: #65565A;
 
 color0: #0B0A0C;
-color1: #090C14;
-color2: #211413;
+color1: #080B14;
+color2: #221414;
 color3: #39201B;
 color4: #393032;
-color5: #4D3935;
-color6: #3E414A;
+color5: #4C3835;
+color6: #3E404A;
 color7: #F4DD9E;
 color8: #222122;
 color9: #0F1523;
