@@ -1,0 +1,77 @@
+# /* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- */
+# /* wallust template - colors-luciole */
+# Palette for the Luciole file manager.
+# Luciole reads `~/.config/luciole/colors.toml` and watches that folder for
+# live reloads, so wallust writes a real file there. A second target keeps
+# `~/.config/hypr/luciole/colors.toml` in sync.
+
+[colors]
+primary = "#65565A"
+on_primary = "#0B0A0C"
+primary_container = "#393032"
+on_primary_container = "#0B0A0C"
+
+secondary = "#88645E"
+on_secondary = "#0B0A0C"
+secondary_container = "#4C3835"
+on_secondary_container = "#0B0A0C"
+
+tertiary = "#6E7383"
+on_tertiary = "#0B0A0C"
+tertiary_container = "#3E404A"
+on_tertiary_container = "#0B0A0C"
+
+error = "#0F1523"
+on_error = "#0B0A0C"
+error_container = "#080B14"
+on_error_container = "#F4DD9E"
+
+surface = "#0B0A0C"
+surface_container_low = "#0B0A0C"
+surface_container = "#0B0A0C"
+surface_container_high = "#0B0A0C"
+surface_container_highest = "#0B0A0C"
+on_surface = "#F4DD9E"
+on_surface_variant = "#F4DD9E"
+
+outline_variant = "#0B0A0C"
+hover = "#65565A"
+on_hover = "#0B0A0C"
+shadow = "#000000"
+scrim = "#000000"
+
+# Dark uses the same wallpaper palette even if Color Scheme is set to Dark.
+[dark]
+primary = "#65565A"
+on_primary = "#0B0A0C"
+primary_container = "#393032"
+on_primary_container = "#0B0A0C"
+
+secondary = "#88645E"
+on_secondary = "#0B0A0C"
+secondary_container = "#4C3835"
+on_secondary_container = "#0B0A0C"
+
+tertiary = "#6E7383"
+on_tertiary = "#0B0A0C"
+tertiary_container = "#3E404A"
+on_tertiary_container = "#0B0A0C"
+
+error = "#0F1523"
+on_error = "#0B0A0C"
+error_container = "#080B14"
+on_error_container = "#F4DD9E"
+
+surface = "#0B0A0C"
+surface_container_low = "#0B0A0C"
+surface_container = "#0B0A0C"
+surface_container_high = "#0B0A0C"
+surface_container_highest = "#0B0A0C"
+on_surface = "#F4DD9E"
+on_surface_variant = "#F4DD9E"
+
+outline_variant = "#0B0A0C"
+hover = "#65565A"
+on_hover = "#0B0A0C"
+shadow = "#000000"
+scrim = "#000000"

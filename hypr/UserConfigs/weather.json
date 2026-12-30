@@ -1,0 +1,14 @@
+{
+  "unit": "c",
+  "provider": "open-meteo",
+  "active_location_id": "loc-1",
+  "locations": [
+    {
+      "id": "loc-1",
+      "name": "Auto Location",
+      "is_auto": true,
+      "lat": null,
+      "lon": null
+    }
+  ]
+}

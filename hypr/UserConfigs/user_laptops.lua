@@ -14,9 +14,9 @@
 -- Lid close: remove laptop panel from layout
 hl.bind("switch:on:Lid Switch", function()
   hl.monitor({ output = "eDP-1", disabled = true })
-end)
+end, { locked = true })
 
 -- Lid open: restore laptop panel
 hl.bind("switch:off:Lid Switch", function()
   hl.monitor({ output = "eDP-1", disabled = false })
-end)
+end, { locked = true })

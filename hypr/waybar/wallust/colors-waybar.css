@@ -18,6 +18,9 @@
  @define-color color9 #0F1523;
  @define-color color10 #3B2422;
  @define-color color11 #653830;
+ /* color12 is the accent the Wallust-* styles read, 37 times. It carries the
+    palette's own color12: wallust puts its accent there, and WallustConfig.sh
+    moves butterpal's accent pick into the same slot. */
  @define-color color12 #65565A;
  @define-color color13 #88645E;
  @define-color color14 #6E7383;

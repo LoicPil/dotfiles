@@ -50,7 +50,7 @@ local startup_commands = {
   "$HOME/.config/hypr/scripts/MonitorWatcher.sh",
   "ags",
   -- "kdeconnect-app",
-"blueman-applet",
+-- "blueman-applet",
   -- "$HOME/.config/hypr/UserScripts/RainbowBorders.sh",
 }
 

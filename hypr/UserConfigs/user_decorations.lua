@@ -62,3 +62,63 @@ hl.config({
     },
   },
 })
+
+-- kooldots-patch: blur-variant-block
+-- Blur variants (Hyprland 0.57+). A fresh user_decorations.lua ships this block;
+-- existing installs keep their own file, so patches/92-blur-variant-block.sh
+-- adds it here.
+--
+-- Values for `variant`: kawase (default), frost, ripple, drops, water,
+-- fluid_jar, prism, heat_shimmer, acrylic, aurora, haze.
+-- frost and prism read decoration.blur.glass. Every variant also has its own
+-- table (haze = { intensity, iridescence }, ripple = { duration, radius,
+-- strength, width }, drops = { speed }, ...); the animated ones cost GPU time.
+-- Only the keys below are written, and an older compositor skips the block.
+local kd_has_option = function(key)
+  if type(hl) ~= "table" or type(hl.get_config) ~= "function" then
+    return false
+  end
+  local ok, value = pcall(hl.get_config, key)
+  return ok and value ~= nil
+end
+
+if kd_has_option("decoration.blur.variant") then
+  hl.config({
+    decoration = {
+      blur = {
+        variant = "kawase",
+      },
+    },
+  })
+end
+
+-- kooldots-patch: wobble-block
+-- Window wobble (Hyprland 0.57+), the same table a fresh install carries.
+-- SUPER SHIFT X or scripts/ToggleWobble.sh rewrites the `enabled` value below
+-- in place, matching the keys by name, so reformat this freely.
+-- Physics: upstream defaults are mesh 12, stiffness 200, damping 12. These are
+-- stiffer, so the window settles instead of swinging (damping ratio ~0.52).
+local kd_has_option = function(key)
+  if type(hl) ~= "table" or type(hl.get_config) ~= "function" then
+    return false
+  end
+  local ok, value = pcall(hl.get_config, key)
+  return ok and value ~= nil
+end
+
+if kd_has_option("decoration.wobble.enabled") then
+  hl.config({
+    decoration = {
+      wobble = {
+        enabled = true,
+        mesh = 12,
+        stiffness = 240,
+        damping = 16,
+        mass = 1,
+        intensity = 0.25,
+        value_epsilon = 0.25,
+        velocity_epsilon = 2,
+      },
+    },
+  })
+end

@@ -16,11 +16,11 @@ alternate-normal-foreground: #F4DD9E;
 alternate-urgent-background: #0B0A0C;
 alternate-urgent-foreground: #F4DD9E;
 
-selected-active-background: #88645E;
+selected-active-background: #65565A;
 selected-active-foreground: #F4DD9E;
-selected-normal-background: #88645E;
+selected-normal-background: #65565A;
 selected-normal-foreground: #F4DD9E;
-selected-urgent-background: #88645E;
+selected-urgent-background: #65565A;
 selected-urgent-foreground: #F4DD9E;
 
 background-color: #0B0A0C;
